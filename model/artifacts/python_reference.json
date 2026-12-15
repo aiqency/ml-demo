@@ -1,0 +1,6 @@
+[
+  {"input":{"amount":5000,"country_risk":0.9,"transactions_last_hour":8,"account_age_days":12},"probability":0.9933645769971057},
+  {"input":{"amount":100,"country_risk":0.1,"transactions_last_hour":1,"account_age_days":1200},"probability":0.07158041027616188},
+  {"input":{"amount":25000,"country_risk":0.8,"transactions_last_hour":15,"account_age_days":2},"probability":0.9999874483392868},
+  {"input":{"amount":900,"country_risk":0.5,"transactions_last_hour":3,"account_age_days":400},"probability":0.6064265761584684}
+]

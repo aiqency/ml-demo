@@ -1,0 +1,16 @@
+{
+  "title": "ML Serving Platform",
+  "uid": "ml-serving",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {"id":1,"title":"Requests per second","type":"timeseries","gridPos":{"x":0,"y":0,"w":12,"h":8},"targets":[{"expr":"sum(rate(http_requests_total[1m]))","refId":"A"}]},
+    {"id":2,"title":"Request latency (average)","type":"timeseries","gridPos":{"x":12,"y":0,"w":12,"h":8},"targets":[{"expr":"sum(rate(http_request_duration_seconds_sum[5m])) / sum(rate(http_request_duration_seconds_count[5m]))","refId":"A"}]},
+    {"id":3,"title":"Prediction volume/s","type":"timeseries","gridPos":{"x":0,"y":8,"w":8,"h":8},"targets":[{"expr":"sum(rate(predictions_total[1m]))","refId":"A"}]},
+    {"id":4,"title":"HTTP errors/s","type":"timeseries","gridPos":{"x":8,"y":8,"w":8,"h":8},"targets":[{"expr":"sum(rate(http_errors_total[1m]))","refId":"A"}]},
+    {"id":5,"title":"CPU usage","type":"timeseries","gridPos":{"x":16,"y":8,"w":8,"h":8},"targets":[{"expr":"sum(rate(container_cpu_usage_seconds_total{container!=\"\"}[5m]))","refId":"A"}]},
+    {"id":6,"title":"Memory usage","type":"timeseries","gridPos":{"x":0,"y":16,"w":12,"h":8},"targets":[{"expr":"sum(container_memory_working_set_bytes{container!=\"\"})","refId":"A"}]},
+    {"id":7,"title":"Running replicas","type":"timeseries","gridPos":{"x":12,"y":16,"w":12,"h":8},"targets":[{"expr":"sum(kube_deployment_status_replicas_available{deployment=\"fraud-api\"})","refId":"A"}]}
+  ]
+}

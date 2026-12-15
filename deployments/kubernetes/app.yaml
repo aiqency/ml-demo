@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: fraud-api-config }
+data:
+  HTTP_ADDR: ":8080"
+  MODEL_PATH: /model/fraud_model.json
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: fraud-api }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: fraud-api } }
+  template:
+    metadata:
+      labels: { app: fraud-api }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8080", prometheus.io/path: "/metrics" }
+    spec:
+      containers:
+        - name: api
+          image: fraud-api:local
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: fraud-api-config } }]
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 128Mi }
+          readinessProbe: { httpGet: { path: /ready, port: http }, initialDelaySeconds: 2, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: http }, periodSeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: fraud-api }
+spec:
+  selector: { app: fraud-api }
+  ports: [{ name: http, port: 8080, targetPort: http }]
+  type: ClusterIP
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: fraud-api }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: fraud-api }
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 60 }
